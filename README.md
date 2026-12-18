@@ -1,56 +1,110 @@
-# Latte & Loaf – Restaurant Ordering and Management System
+# Latte & Loaf
 
-A classroom restaurant system with a self-service kiosk, cashier POS, kitchen display, customer pickup board, and a **simulated** cashless payment verifier. ERPNext stores catalog, inventory, orders, invoices and order status. The web views communicate through the existing API gateway and refresh status across devices.
+Restaurant Ordering and Management System
 
-## Features
-- Menu categories, search, product photos, cart, dine-in/take-out, multilingual kiosk.
-- Queue numbers and order slips; cash orders remain unpaid until cashier confirmation.
-- Cashless classroom simulation: pending order, sample non-payment QR, separate test verifier, successful test invoice, kitchen release.
-- PWD and senior discount selections; cashier verifies cash discount eligibility and the demo verifier simulates an ID check.
-- Stock deduction through a submitted stock-updating Sales Invoice; cashier refreshes displayed stock.
-- Kitchen workflow: Pending → Preparing → Ready → Served.
-- Customer pickup board with selectable browser voice and embedded offline backup.
-- ERPNext Desk login and transaction/stock reports. The custom browser views do not currently have an independent login implementation.
+## Project Overview
 
-## Repository layout
-Copy the **latest working project on the team host**, not older versions of the source files. Keep the paths and folder names actually used by your project.
+Latte & Loaf is a classroom restaurant management
+system that integrates self-service ordering, cashier
+transactions, kitchen operations, customer pickup,
+inventory management, and sales reporting.
 
-```text
-Latte-and-Loaf/
-├── Kiosk/                 index.html, app.js, style.css, demo-payment.html
-├── Cashier POS/           cashier-index.html, app.js, style.css
-├── Kitchen View/          index.html, app.js, style.css
-├── Customer Order View/   customer.html, app.js, style.css
-├── shared/                config.example.js, order-flow.js, theme.css, cafe-hero.webp
-├── database/              setup notes and demonstration seed scripts
-├── deployment/            deployment instructions; approved sanitized backend configuration
-├── docs/                  API dictionary, architecture, manual, team and presentation
-├── evidence/              actual redacted screenshots and deployment logs
-├── .gitignore
-└── README.md
-```
+The system uses four separate business microservices,
+Docker, Kong API Gateway, ERPNext, and Tailscale.
 
-## Getting started
-1. Use an existing **test** ERPNext site; configure required fields, Item records/prices, warehouse and test Mode of Payment according to [database setup](database/DATABASE_SETUP.md).
-2. Copy `shared/config.example.js` to `shared/config.js` and replace the host/ports/field names with the existing configuration on your team server. Do not include credentials.
-3. Start the team's existing ERPNext/Kong stack. Serve the frontend root using VS Code Live Server (port 5500 in the demonstrated setup).
-4. Connect a second computer to the team Tailscale network and open the frontend from the host's Tailscale address. See [deployment instructions](deployment/DEPLOYMENT.md).
-5. Perform the cash and cashless test journeys in the [system manual](docs/SYSTEM_MANUAL.md).
+## System Features
+
+- Self-service kiosk
+- Multilingual menu selection
+- Dine-in and takeout orders
+- Cashier Point of Sale
+- Simulated cash and cashless payments
+- PWD and senior citizen discounts
+- Kitchen order monitoring
+- Customer pickup display with voice announcements
+- Inventory management
+- Sales invoices and transaction history
+- Separate-machine connectivity through Tailscale
+
+## Microservices
+
+| Service | Function |
+|---|---|
+| Order Service | Menu and order creation |
+| Cashier Service | Payment and sales processing |
+| Kitchen Service | Kitchen order status management |
+| Pickup Service | Customer pickup monitoring |
+
+Each microservice runs in its own Docker container
+and communicates through REST APIs.
+
+ERPNext provides centralized inventory, accounting,
+and transaction storage.
+
+## Technologies
+
+- HTML, CSS, and JavaScript
+- Node.js
+- REST API
+- Docker and Docker Compose
+- Kong API Gateway
+- ERPNext and Frappe
+- MariaDB
+- Redis
+- Tailscale
+
+## System Access
+
+Host Dashboard:
+
+http://localhost:8002/
+
+Authorized Client Dashboard:
+
+http://HOST-TAILSCALE-IP:8002/
+
+ERPNext:
+
+http://localhost:8080/
 
 ## Documentation
-- [API dictionary](docs/API_DICTIONARY.md)
-- [System architecture](docs/SYSTEM_ARCHITECTURE.md)
-- [System manual](docs/SYSTEM_MANUAL.md)
-- [Presentation and demonstration sequence](docs/PRESENTATION_RUNBOOK.md)
-- [Members and actual responsibilities](docs/TEAM_RESPONSIBILITIES.md)
-- [Deployment evidence checklist](evidence/PROOF_CHECKLIST.md)
 
-## Technical limitations and evidence status
-This is a school demonstration, not a production payment application. The demo QR cannot move money. Do not use the demo verifier with real funds or a live accounting ledger. Frontend checks do not replace server-side authorization; real payment processing requires trusted server-side verification and atomic release/stock handling. Use one verifier tab to avoid simultaneous test submissions.
+- [Getting Started](START-HERE.md)
+- [System Architecture](docs/SYSTEM_ARCHITECTURE.md)
+- [API Dictionary](docs/API_DICTIONARY.md)
+- [System Manual](docs/SYSTEM_MANUAL.md)
+- [Database Setup](database/DATABASE_SETUP.md)
+- [Deployment Instructions](START-HERE.md)
+- [Presentation Runbook](docs/PRESENTATION_RUNBOOK.md)
+- [Team Responsibilities](docs/TEAM_RESPONSIBILITIES.md)
+- [Deployment Evidence](evidence/)
 
-The host Docker screenshot dated 18 December 2026 shows ten running containers: Kong 3.8, six custom-erp:16 Frappe processes, two Redis 6.2 Alpine containers and MariaDB 11.8. The source implements API calls and synchronized views, but this inventory does not establish independent business-domain microservices. Confirm actual service boundaries, communication, separate-client identity and logs before claiming compliance with the instructor's microservices requirement. Evidence files must come from real deployment tests, not placeholders. No passwords, API keys, access tokens, private account QR codes, real customer records, or production database backups should be committed.
+## Team Members
 
-## References
-- Frappe REST API: https://docs.frappe.io/framework/user/en/api/rest
-- ERPNext Sales Invoice: https://docs.frappe.io/erpnext/sales-invoice
-- Docker Compose container status: https://docs.docker.com/reference/cli/docker/compose/ps/
+| Member | Assigned Role |
+|---|---|
+| Bomel Miranda | Lead Developer and System Administrator |
+| Mcdave Sey | Kiosk Representative |
+| Suraina Siano | Cashier POS Representative |
+| Ryza Vasallo | Kitchen Display Representative |
+| Michael Joy Del Mundo | Customer Order View Representative |
+| Ehra Nicole Ganaden | UI/UX Design Assistant |
+
+## Deployment Status
+
+The four business microservices, ERPNext integration,
+local ordering workflow, and Kong Gateway optimization
+have been verified through actual local testing.
+
+Tailscale Serve is configured for authorized remote access.
+Final separate-computer testing of the upgraded deployment
+is pending verification.
+
+## Disclaimer
+
+This system was developed for academic and classroom
+demonstration purposes only.
+
+All payments are simulated. The microservices share
+ERPNext storage, and the system is not intended for
+production deployment.

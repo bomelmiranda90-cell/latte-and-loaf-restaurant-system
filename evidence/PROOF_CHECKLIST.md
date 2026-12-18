@@ -1,3 +1,5 @@
+> Existing screenshots and video are historical evidence of the earlier deployment. The new microservice deployment requires actual fresh proof, covered in [START-HERE.md](../START-HERE.md).
+
 # Actual deployment proof checklist
 
 This is a checklist, NOT a substitute for evidence. The supplied host PowerShell screenshot already shows ten running containers (18 December 2026). Save a redacted copy in the submission and capture the remaining screenshots on presentation day or rehearsal.

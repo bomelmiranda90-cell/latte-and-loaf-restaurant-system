@@ -1,3 +1,5 @@
+> Upgrade: For the new API base use the host on port 8002 plus the module prefix: /order-api, /cashier-api, /kitchen-api, /pickup-api. A GET /health on each prefix shows its process identity. Original ERP-style endpoints below are retained where used, with service-specific validation/restrictions; see [MICROSERVICES_UPGRADE.md](MICROSERVICES_UPGRADE.md).
+
 # API Dictionary – Latte & Loaf
 
 ## API convention

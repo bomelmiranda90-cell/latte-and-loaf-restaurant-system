@@ -1,0 +1,71 @@
+name: latte-microservices
+x-domain: &domain
+  restart: unless-stopped
+  environment:
+    ERP_BASE_URL: ${ERP_BASE_URL:-http://host.docker.internal:8000}
+    ERP_AUTHORIZATION: ${ERP_AUTHORIZATION:-}
+    ERP_KONG_KEY: ${ERP_KONG_KEY:-}
+    ORDER_URL: http://order-service:3000
+services:
+  order-service:
+    <<: *domain
+    image: latte-order-service:1
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile
+      target: domain
+      args:
+        SERVICE: order
+  cashier-service:
+    <<: *domain
+    image: latte-cashier-service:1
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile
+      target: domain
+      args:
+        SERVICE: cashier
+    depends_on: [order-service]
+  kitchen-service:
+    <<: *domain
+    image: latte-kitchen-service:1
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile
+      target: domain
+      args:
+        SERVICE: kitchen
+  pickup-service:
+    <<: *domain
+    image: latte-pickup-service:1
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile
+      target: domain
+      args:
+        SERVICE: pickup
+  web:
+    image: latte-classroom-web:1
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile
+      target: web
+    environment:
+      PORT: 3000
+      WEB_ROOT: /app
+  gateway:
+    image: kong:3.8
+    restart: unless-stopped
+    depends_on: [order-service, cashier-service, kitchen-service, pickup-service, web]
+    environment:
+      KONG_DATABASE: "off"
+      KONG_NGINX_WORKER_PROCESSES: "2"
+      KONG_DECLARATIVE_CONFIG: /kong/config/kong.yml
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_LISTEN: "off"
+    volumes:
+      - ./microservices/kong.yml:/kong/config/kong.yml:ro
+    ports:
+      - "${LATTE_BIND_IP:-127.0.0.1}:8002:8000"

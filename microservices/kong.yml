@@ -1,0 +1,33 @@
+_format_version: "3.0"
+_transform: true
+services:
+  - name: latte-order
+    url: http://order-service:3000
+    routes:
+      - name: order-api
+        paths: ["/order-api"]
+        strip_path: true
+  - name: latte-cashier
+    url: http://cashier-service:3000
+    routes:
+      - name: cashier-api
+        paths: ["/cashier-api"]
+        strip_path: true
+  - name: latte-kitchen
+    url: http://kitchen-service:3000
+    routes:
+      - name: kitchen-api
+        paths: ["/kitchen-api"]
+        strip_path: true
+  - name: latte-pickup
+    url: http://pickup-service:3000
+    routes:
+      - name: pickup-api
+        paths: ["/pickup-api"]
+        strip_path: true
+  - name: latte-frontend
+    url: http://web:3000
+    routes:
+      - name: web
+        paths: ["/"]
+        strip_path: false

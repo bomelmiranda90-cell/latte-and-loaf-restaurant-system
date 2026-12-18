@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+shared/config.js
+database
+evidence
+docs
+deployment
+private
+backups
+**/node_modules
+**/*.pem
+**/*.key
+**/*.sql
