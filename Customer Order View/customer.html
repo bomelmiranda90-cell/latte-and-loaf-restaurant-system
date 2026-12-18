@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Latte &amp; Loaf | Order pickup</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="appbar masthead">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">L<em>&amp;</em>L</div><div><strong class="brand-name">Latte <span class="amp">&amp;</span> Loaf.</strong><span class="brand-sub">Order pickup</span></div></div>
+    <div class="appbar-right">
+      <div id="connection" class="live" data-state="connecting"><span class="dot"></span><span id="connectionText">Connecting</span></div>
+      <div class="datetime"><time id="clock" class="clock">--:--</time><span id="date"></span></div>
+      <button id="fullscreen" class="ghost fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen">⛶</button>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="intro-copy"><h1>Your order is on its way.</h1><p>Look for the number printed on your order slip.</p></div>
+      <div class="pickup-tip"><span aria-hidden="true">✓</span><p>Go to the pickup counter when your number appears under <strong>Ready for pickup</strong>.</p></div>
+    </section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div class="order-board">
+      <section class="order-column preparing" aria-labelledby="prepTitle">
+        <header class="column-header">
+          <span class="status-icon" aria-hidden="true">◷</span>
+          <div><h2 id="prepTitle">Preparing</h2><p>We're working on your order.</p></div>
+          <span class="count" id="prepCount">0</span>
+        </header>
+        <ul id="prep" class="number-grid" aria-live="polite" aria-label="Orders being prepared"></ul>
+        <div class="empty-state" id="prepEmpty"><span aria-hidden="true">◷</span><p>No orders being prepared</p><small>Confirmed orders will appear here.</small></div>
+      </section>
+      <section class="order-column ready" aria-labelledby="readyTitle">
+        <header class="column-header">
+          <span class="status-icon" aria-hidden="true">✓</span>
+          <div><h2 id="readyTitle">Ready for pickup</h2><p>Please collect at the counter.</p></div>
+          <span class="count" id="readyCount">0</span>
+        </header>
+        <ul id="ready" class="number-grid" aria-live="polite" aria-label="Orders ready for pickup"></ul>
+        <div class="empty-state" id="readyEmpty"><span aria-hidden="true">✓</span><p>No orders ready yet</p><small>Your number will move here once it is ready.</small></div>
+      </section>
+    </div>
+  </main>
+  <footer><span>Thank you for choosing <strong>Latte &amp; Loaf.</strong></span><span id="lastUpdated">Waiting for first update…</span></footer>
+  <script src="../shared/config.js"></script>
+  <script src="../shared/order-flow.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latte &amp; Loaf | Kitchen display</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="appbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">L<em>&amp;</em>L</div><div><span class="brand-name">Latte <span class="amp">&amp;</span> Loaf.</span><span class="brand-sub">Kitchen display</span></div></div>
+  <div class="appbar-right"><span class="live" id="connection" data-state="connecting"><i class="dot"></i><span id="connectionText">Connecting</span></span><time id="clock" class="clock"></time><button class="ghost" id="fullscreen" title="Fullscreen" aria-label="Enter fullscreen">⛶</button></div>
+</header>
+<main class="workspace">
+  <section class="overview">
+    <div><h1>Kitchen orders</h1><p class="subtle">Only orders confirmed by the cashier appear here.</p></div>
+    <div class="overview-stats">
+      <div class="stat new"><span>New orders</span><b id="cNew">0</b></div>
+      <div class="stat prepping"><span>Preparing</span><b id="cPrep">0</b></div>
+      <div class="stat ready"><span>Ready</span><b id="cReady">0</b></div>
+    </div>
+  </section>
+  <div id="msg" class="msg" role="status"></div>
+  <div id="board" class="board"><div class="empty connection-empty">Connecting to ERPNext…</div></div>
+</main>
+<footer><span>Latte &amp; Loaf.</span><span id="lastUpdated">Waiting for first update…</span></footer>
+<script src="../shared/config.js"></script>
+<script src="../shared/order-flow.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

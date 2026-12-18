@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latte &amp; Loaf | Self-service kiosk</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="appbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">L<em>&amp;</em>L</div><div><span class="brand-name">Latte <span class="amp">&amp;</span> Loaf.</span><span class="brand-sub">Self-service kiosk</span></div></div>
+  <div id="appbarActions" class="appbar-right"></div>
+</header>
+
+<nav class="nav" aria-label="Menu categories">
+  <h2>Menu</h2>
+  <div class="cats" id="rail"></div>
+</nav>
+
+<main class="menu">
+  <section class="hero">
+    <div class="hero-copy">
+      <small>Welcome</small>
+      <h1>Hello, what are you craving today?</h1>
+      <p>Tap an item to add it to your order. We'll call your number when it's ready.</p>
+    </div>
+  </section>
+  <div class="menu-tools">
+    <div class="menu-heading">
+      <h2 class="section-title" id="heading">All items</h2>
+      <div class="stats"><span class="stat"><b id="sItems">0</b> <span>Menu items</span></span><span class="stat"><b id="sCats">0</b> <span>Categories</span></span><span class="stat"><b id="sCart">0</b> <span>In your order</span></span></div>
+    </div>
+    <div class="actions">
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search the menu" autocomplete="off" aria-label="Search the menu"></label>
+    </div>
+  </div>
+  <figure class="feature" id="feature" hidden aria-label="Featured item">
+    <div class="art" id="featArt">☕</div>
+    <div class="feature-content"><span class="chip top">Today's pick</span><button class="chip bottom" id="featBtn"><span id="featName">Loading…</span><b id="featPrice"></b></button></div>
+  </figure>
+  <div class="grid" id="grid"></div>
+</main>
+
+<aside class="cart" aria-label="Order summary">
+  <header><div><h2>Your order</h2><span class="cart-mode" id="orderMode">Dine in</span></div><button class="clear" id="clear" hidden>Clear all</button></header>
+  <div class="lines" id="lines"></div>
+  <div class="pay">
+    <div class="sum"><span id="count">0 items</span><strong id="total">₱0.00</strong></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="go" id="go" disabled>Place order</button>
+    <p class="subtle pay-hint">Present your order slip at the cashier to pay.</p>
+  </div>
+</aside>
+<div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="box"><div class="check">✓</div><h3 id="doneTitle">Order placed</h3><div class="num" id="doneNum">—</div><p>Keep this number. We'll call it when your order is ready.</p><p id="doneTimer"></p><button id="doneBtn">Start a new order</button></div>
+</div>
+<script src="../shared/config.js"></script>
+<script src="../shared/order-flow.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

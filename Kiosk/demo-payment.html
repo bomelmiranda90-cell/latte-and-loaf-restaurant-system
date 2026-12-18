@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latte &amp; Loaf | Test Payment Verifier</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d2c24;background:#f4f1ea;--green:#245740;--muted:#666d65;--border:#dce2d8}
+*{box-sizing:border-box}body{margin:0}.bar{display:flex;justify-content:space-between;align-items:center;background:white;border-bottom:1px solid var(--border);padding:18px clamp(16px,4vw,60px);gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.25rem}.mark{display:grid;place-items:center;color:#fff;background:var(--green);border-radius:12px;width:45px;height:45px;font-size:.96rem}.subtitle{display:block;color:var(--muted);font-weight:500;font-size:.78rem}.tag{background:#ffefd1;color:#754a11;border-radius:999px;font-weight:800;padding:9px 13px;font-size:.75rem;white-space:nowrap}main{max-width:1200px;margin:auto;padding:30px clamp(16px,3vw,32px)}h1{font-size:clamp(1.8rem,4vw,2.65rem);margin:0 0 6px;letter-spacing:-.04em}p{color:var(--muted);line-height:1.5}.warning{padding:14px 18px;background:#fff2d8;border:1px solid #e5cf9c;border-radius:14px;color:#704512;font-weight:650}.layout{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(350px,1.15fr);gap:20px;margin-top:22px}.card{background:white;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 3px 13px #0c291409}.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}h2{font-size:1.25rem;margin:0}button{font:inherit;font-weight:750;cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:11px 15px;background:white;color:var(--green)}button:hover:not(:disabled){border-color:var(--green)}button:disabled{opacity:.6;cursor:not-allowed}.order{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;gap:8px;padding:14px;margin-top:9px}.order.active{background:#e7f0e8;border-color:#245740}.order strong{font-size:1.28rem}.order small{display:block;color:var(--muted);font-weight:500;margin-top:4px}.pending{background:#fff1d7;color:#8b5a0e;font-size:.73rem;font-weight:750;border-radius:8px;padding:6px 8px}.total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:16px 0;margin:14px 0;font-size:1.3rem;font-weight:850;color:var(--green)}.line{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eef0eb;padding:10px 0}.controls{display:grid;gap:10px}.controls label{font-weight:700;font-size:.9rem}.controls input[type=number]{padding:14px;border:1px solid var(--border);border-radius:10px;font:inherit;width:100%;color:#1d2c24}.action{background:var(--green);color:white;border-color:var(--green);padding:14px}.note{font-size:.83rem;color:var(--muted)}.error{background:#fff0e4;color:#8a320f;border:1px solid #e9c5a9;border-radius:10px;padding:12px;margin-top:12px}.success{background:#e7f2e8;color:var(--green);border:1px solid #c9ddca;border-radius:10px;padding:12px;margin-top:12px}.empty{padding:24px;text-align:center;color:var(--muted)}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr}.bar{padding:12px 16px}.tag{max-width:130px;text-align:center;white-space:normal}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="brand"><div class="mark">L&amp;L</div><div>Latte &amp; Loaf<span class="subtitle">Classroom payment verifier</span></div></div><span class="tag">DEMO ONLY</span></header>
+<main>
+<h1>Test payment confirmation</h1>
+<p>Confirm a simulated payment for an order started at the kiosk. No actual payment or bank account is connected.</p>
+<div class="warning">TEST ERPNext only. Use just one verifier tab. This classroom simulation creates a test Sales Invoice and must never be used for real transactions.</div>
+<div class="layout">
+<section class="card"><div class="heading"><h2>Awaiting confirmation</h2><button id="refresh">Refresh</button></div><div id="connection" class="note" role="status">Connecting…</div><div id="orders" class="empty">Loading test orders…</div></section>
+<section class="card"><div class="heading"><h2>Payment details</h2><span id="selectedCode" class="pending" hidden></span></div>
+<div id="detail" class="empty">Select an unpaid demo order.</div>
+<div id="result" role="status" hidden></div>
+</section>
+</div>
+</main>
+<script src="../shared/config.js"></script>
+<script src="../shared/order-flow.js"></script>
+<script>
+"use strict";
+// Dedicated test Mode of Payment, not a bank or e-wallet integration.
+const DEMO_MODE="Demo Cashless", WAREHOUSE="Stores - L&L";
+const {FIELD,PAYMENT,KITCHEN,queueCode,orderPath,today,released,api,esc}=OrderFlow;
+const $=id=>document.getElementById(id);
+const money=n=>"₱"+Number(n).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const round=n=>Math.round(n*100)/100;
+const ref=name=>"LATTE-LOAF:"+name;
+let selected=null, listBusy=false, busy=false, selectionEpoch=0;
+const tried=new Set();
+function hasAttempt(name){try{return tried.has(name)||sessionStorage.getItem("ll-demo-attempt:"+name)==="1";}catch(_){return tried.has(name);}}
+function markAttempt(name){tried.add(name);try{sessionStorage.setItem("ll-demo-attempt:"+name,"1");}catch(_){}}
+function isDemo(doc){return String(doc?.po_no||"").split("|").map(x=>x.trim()).at(-1)==="DEMO DIRECT"&&doc.company===LATTE_CONFIG.COMPANY;}
+function values(doc){
+  const [type,method,discount]=String(doc.po_no||"").split("|").map(x=>x.trim());
+  const rows=(doc.items||[]).map(l=>({item_code:l.item_code,name:l.item_name||l.item_code,qty:Number(l.qty),rate:Number(l.rate)}));
+  if(!rows.length||rows.some(l=>!l.item_code||!Number.isFinite(l.qty)||l.qty<=0||!Number.isFinite(l.rate)||l.rate<0))throw new Error("Invalid order lines.");
+  const subtotal=round(rows.reduce((n,l)=>n+l.qty*l.rate,0)),eligible=["PWD","SENIOR"].includes(discount);
+  const off=eligible?round(subtotal*.2):0;return{type,method,discount,subtotal,off,total:round(subtotal-off),rows,eligible};
+}
+function message(text,ok){const el=$("result");el.hidden=false;el.className=ok?"success":"error";el.textContent=text;}
+function hideResult(){$("result").hidden=true;}
+async function loadOrders(){
+  if(listBusy||busy)return;listBusy=true;
+  try{
+    const rows=[];for(let start=0;;start+=100){const page=await api("/api/resource/Sales Order",{},{
+      fields:["name","po_no","company","docstatus",FIELD.PAYMENT],
+      filters:[["company","=",LATTE_CONFIG.COMPANY],["transaction_date","=",today()],["docstatus","<",2],[FIELD.PAYMENT,"=",PAYMENT.UNPAID],["po_no","like","%DEMO DIRECT"]],
+      order_by:"creation asc",limit_start:start,limit_page_length:100});
+      if(!Array.isArray(page))throw new Error("Unexpected order list.");
+      rows.push(...page.filter(isDemo));if(page.length<100)break;
+    }
+    $("connection").textContent="Connected · "+rows.length+" pending test order(s)";
+    const target=$("orders");target.className=rows.length?"":"empty";
+    target.innerHTML=rows.length?rows.map(r=>`<button class="order ${selected?.name===r.name?"active":""}" data-name="${esc(r.name)}"><span><strong>${esc(queueCode(r.name))}</strong><small>${esc(String(r.po_no).split("|").slice(0,2).join(" · "))}</small></span><span class="pending">UNPAID</span></button>`).join(""):"No unpaid demo orders.";
+    target.querySelectorAll("button").forEach(b=>b.onclick=()=>choose(b.dataset.name));
+  }catch(e){$("connection").textContent="Connection error: "+e.message;}
+  finally{listBusy=false;}
+}
+async function choose(name){
+  if(busy)return;const epoch=++selectionEpoch;hideResult();
+  try{
+    const doc=await api(orderPath(name));if(epoch!==selectionEpoch)return;
+    if(!isDemo(doc)||Number(doc.docstatus)>=2)throw new Error("This is not an active classroom demo order.");
+    if(released(doc)){message("This demo order is already released.",true);await loadOrders();return;}
+    selected=doc;renderDetails();loadOrders();
+  }catch(e){if(epoch===selectionEpoch)message(e.message,false);}
+}
+function renderDetails(){
+  if(!selected){$("detail").className="empty";$("detail").textContent="Select an unpaid demo order.";return;}
+  const v=values(selected);$("selectedCode").hidden=false;$("selectedCode").textContent=queueCode(selected.name);
+  $("detail").className="";
+  $("detail").innerHTML=`<p>${esc(v.method)} · ${esc(v.type)} · Simulated payment</p>
+    ${v.rows.map(l=>`<div class="line"><span>${esc(l.qty)} × ${esc(l.name)}</span><b>${money(l.qty*l.rate)}</b></div>`).join("")}
+    ${v.off?`<div class="line"><span>Subtotal</span><b>${money(v.subtotal)}</b></div><div class="line"><span>Demo discount (20%)</span><b>-${money(v.off)}</b></div>`:""}
+    <div class="total"><span>Expected amount</span><span>${money(v.total)}</span></div>
+    <div class="controls">
+    <label for="received">Simulated amount received (PHP)</label>
+    <input id="received" type="number" step=".01" min="0" placeholder="Enter test amount" inputmode="decimal">
+    ${v.eligible?'<label><input id="verifyID" type="checkbox"> Simulate verification of valid discount ID</label>':""}
+    <button class="action" id="confirmDemo">Simulate successful payment</button>
+    <button id="failDemo">Simulate failed payment</button>
+    <small class="note">A failed or incorrect test amount leaves the order unpaid. A verified test invoice releases it to the kitchen.</small></div>`;
+  $("confirmDemo").onclick=verifyPayment;$("failDemo").onclick=()=>message("Test payment failed. The order remains unpaid and is not sent to the kitchen.",false);
+}
+function lock(on){busy=on;[$("refresh"),...$("detail").querySelectorAll("button,input"),...$("orders").querySelectorAll("button")].forEach(e=>e.disabled=on);}
+async function findInvoice(name){return api("/api/resource/Sales Invoice",{},{
+  fields:["name","docstatus"],filters:[["company","=",LATTE_CONFIG.COMPANY],["po_no","=",ref(name)],["docstatus","<",2]],limit_page_length:2});}
+async function demoAccount(){
+  const doc=await api("/api/resource/Mode of Payment/"+encodeURIComponent(DEMO_MODE));
+  const row=(doc.accounts||[]).find(a=>a.company===LATTE_CONFIG.COMPANY&&a.default_account);
+  if(Number(doc.enabled??1)===0||!row)throw new Error('Configure the enabled "Demo Cashless" Mode of Payment with a default TEST account for '+LATTE_CONFIG.COMPANY+".");
+  return row.default_account;
+}
+async function verifyPayment(){
+  if(busy||!selected)return;
+  const name=selected.name,v=values(selected),amount=Number($("received").value);
+  if(!$("received").value.trim()||!Number.isFinite(amount)||Math.abs(round(amount)-v.total)>.001){message("Incorrect simulated amount. The order stays unpaid.",false);return;}
+  if(v.eligible&&!$("verifyID")?.checked){message("Complete the demo discount ID check first.",false);return;}
+  if(!window.confirm("Confirm the simulated test payment of "+money(v.total)+"? No funds will be transferred."))return;
+  lock(true);hideResult();
+  try{
+    let doc=await api(orderPath(name));
+    if(!isDemo(doc)||Number(doc.docstatus)>=2)throw new Error("Not an active classroom demo order.");
+    if(released(doc)){message("Already confirmed and released.",true);selected=null;$("detail").textContent="Select another unpaid order.";return;}
+    const live=values(doc);
+    if(Math.abs(live.total-v.total)>.001)throw new Error("Order amount changed. Reload and check the test amount.");
+    const list=await findInvoice(name);
+    if(!Array.isArray(list)||list.length>1||list.some(i=>Number(i.docstatus)!==1))throw new Error("Review existing test invoice(s) in ERPNext.");
+    let invoice;
+    if(list.length){
+      invoice=await api("/api/resource/Sales Invoice/"+encodeURIComponent(list[0].name));
+    }else{
+      if(hasAttempt(name))throw new Error("An earlier invoice attempt was not confirmed. Ask staff to review ERPNext before any new invoice is created.");
+      const account=await demoAccount();markAttempt(name);
+      const result=await api("/api/resource/Sales Invoice",{method:"POST",body:JSON.stringify({
+        doctype:"Sales Invoice",docstatus:1,is_pos:1,update_stock:1,company:LATTE_CONFIG.COMPANY,customer:LATTE_CONFIG.CUSTOMER,
+        set_warehouse:WAREHOUSE,selling_price_list:LATTE_CONFIG.PRICE_LIST,po_no:ref(name),
+        remarks:"CLASSROOM DEMO - simulated "+live.method+"; no actual funds received.",
+        items:live.rows.map(l=>({item_code:l.item_code,qty:l.qty,rate:l.rate,warehouse:WAREHOUSE})),
+        discount_amount:live.off,apply_discount_on:"Grand Total",
+        payments:[{mode_of_payment:DEMO_MODE,amount:live.total,account}],paid_amount:live.total,account_for_change_amount:account
+      })});
+      if(!result?.name)throw new Error("Test invoice creation not confirmed.");
+      invoice=await api("/api/resource/Sales Invoice/"+encodeURIComponent(result.name));
+    }
+    if(Number(invoice?.docstatus)!==1||Number(invoice.update_stock)!==1||invoice.company!==LATTE_CONFIG.COMPANY||invoice.po_no!==ref(name)||
+      !Number.isFinite(Number(invoice.paid_amount))||Math.abs(Number(invoice.paid_amount)-live.total)>.011||
+      invoice.outstanding_amount==null||Math.abs(Number(invoice.outstanding_amount))>.011)throw new Error("Test invoice, amount or stock posting not confirmed. Review ERPNext; the order will not be released.");
+    doc=await api(orderPath(name));
+    if(!isDemo(doc)||Number(doc.docstatus)>=2)throw new Error("Test order no longer active.");
+    if(!released(doc))doc=await api(orderPath(name),{method:"PUT",body:JSON.stringify({[FIELD.PAYMENT]:PAYMENT.PAID,[FIELD.KITCHEN]:KITCHEN.NEW})});
+    if(!released(doc))throw new Error("Release not confirmed. Retry to check existing invoice; do not create another payment.");
+    message("✓ Test payment confirmed! Order "+queueCode(name)+" has been released to the kitchen.",true);
+    selected=null;$("detail").textContent="Test transaction complete. Select another unpaid order.";$("selectedCode").hidden=true;
+  }catch(e){message("NOT RELEASED: "+e.message,false);}
+  finally{lock(false);loadOrders();}
+}
+$("refresh").onclick=loadOrders;loadOrders();setInterval(loadOrders,Math.max(2000,LATTE_CONFIG.POLL_MS||4000));
+</script>
+</body>
+</html>

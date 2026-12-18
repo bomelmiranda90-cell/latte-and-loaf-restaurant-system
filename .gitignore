@@ -1,0 +1,21 @@
+# Local and secret configuration
+.env
+.env.*
+!.env.example
+shared/config.js
+**/site_config.json
+**/common_site_config.json
+*.pem
+*.key
+*.pfx
+*.sql
+*.sql.gz
+*.dump
+backups/
+node_modules/
+__pycache__/
+.vscode/
+.DS_Store
+# No personal payment QR, credentials, private customer data or raw database backups.
+private/
+shared/Latte-and-Loaf-Realistic-Code.md
