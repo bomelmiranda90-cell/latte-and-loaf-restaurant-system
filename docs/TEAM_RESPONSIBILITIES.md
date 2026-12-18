@@ -1,17 +1,22 @@
-# Group members and responsibilities
+# Latte & Loaf - Group Members and Responsibilities
 
-**Important:** Replace the placeholders with full names and verified actual contributions. The following is a suggested presentation rotation, not a claim that every member coded a module. If one member wrote most or all code, report that honestly; testing, documentation, presentation, design feedback and deployment are valid distinct contributions when actually performed.
-
-| Member (replace with full name) | Actual work completed (verify) | Suggested live presentation part |
+| Member | Assigned Role | Responsibilities |
 |---|---|---|
-| Main developer / host operator | Confirm actual development, ERPNext configuration, integration and deployment work | System architecture, live host/client proof, API communication |
-| Sey | Fill only verified work | Kiosk demo and menu walkthrough |
-| MJ | Fill only verified work | Cashier/payment and stock update |
-| Ryza | Fill only verified work | Kitchen order progression |
-| Siano | Fill only verified work | Customer pickup and voice |
-| Ehra | Fill only verified work | UI/design explanation, reports/repository walkthrough |
+| Bomel Miranda | Lead Developer and System Administrator | System development, ERPNext configuration, database management, Kong API Gateway, system integration, deployment, troubleshooting, and technical documentation. |
+| Mcdave Sey | Kiosk Representative | Menu navigation, order creation, kiosk workflow, and kiosk system demonstration. |
+| Suraina Siano | Cashier POS Representative | POS testing, payment processing demonstration, order verification, and remote client testing. |
+| Ryza Vasallo | Kitchen Display Representative | Kitchen display testing, order status management, and remote client demonstration. |
+| Michael Joy Del Mundo | Customer Order View Representative | Customer pickup display testing, order status monitoring, and remote client demonstration. |
+| Ehra Nicole Ganaden | UI/UX Design Assistant | Providing design suggestions for layouts, colors, fonts, and buttons; assisting Mcdave Sey with the kiosk design; and explaining the user interface and its ease of use for customers and staff. |
 
-## Contribution rules
-- Distinguish implementation from testing, design, documentation and presentation.
-- Do not assign false coding credit. Ask each member to review and verify their entry.
-- Add any real additional work and actual full names before submitting.
+## Team Collaboration
+
+Each member has assigned responsibilities in the presentation and
+demonstration of the Latte & Loaf Restaurant Management System.
+
+The team demonstrates the complete restaurant workflow, including
+menu selection, order creation, payment processing, kitchen order
+management, customer pickup, inventory updates, and transaction reports.
+
+The system also demonstrates communication between separate computers
+through Tailscale, Kong API Gateway, and the ERPNext backend.
